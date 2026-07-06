@@ -20,7 +20,6 @@ class QuizViewModel @Inject constructor(
     val uiState: StateFlow<QuizUIState> = _uiState.asStateFlow()
 
     private var advanceJob: Job? = null
-    private var streakBadgeJob: Job? = null
 
     init {
         loadQuestions()
@@ -59,7 +58,7 @@ class QuizViewModel @Inject constructor(
 
         val newState = _uiState.value
         if (newState.currentStreak > 0 && newState.currentStreak % 3 == 0) {
-            triggerStreakBadge()
+            _uiState.value = newState.copy(showStreakBadge = true)
         }
 
         advanceJob?.cancel()
@@ -86,14 +85,14 @@ class QuizViewModel @Inject constructor(
                 skippedCount = newSkippedCount,
                 currentIndex = state.currentIndex + 1,
                 selectedOptionIndex = null,
-                isAnswered = false
+                isAnswered = false,
+                showStreakBadge = false
             )
         }
     }
 
     fun restartQuiz() {
         advanceJob?.cancel()
-        streakBadgeJob?.cancel()
         _uiState.value = QuizUIState(
             isLoading = false,
             questions = _uiState.value.questions
@@ -104,28 +103,19 @@ class QuizViewModel @Inject constructor(
         val state = _uiState.value
 
         if (state.currentIndex >= state.questions.lastIndex) {
-            _uiState.value = state.copy(isQuizComplete = true)
+            _uiState.value = state.copy(isQuizComplete = true, showStreakBadge = false)
         } else {
             _uiState.value = state.copy(
                 currentIndex = state.currentIndex + 1,
                 selectedOptionIndex = null,
-                isAnswered = false
+                isAnswered = false,
+                showStreakBadge = false
             )
-        }
-    }
-
-    private fun triggerStreakBadge() {
-        streakBadgeJob?.cancel()
-        _uiState.value = _uiState.value.copy(showStreakBadge = true)
-        streakBadgeJob = viewModelScope.launch {
-            delay(1500L)
-            _uiState.value = _uiState.value.copy(showStreakBadge = false)
         }
     }
 
     override fun onCleared() {
         super.onCleared()
         advanceJob?.cancel()
-        streakBadgeJob?.cancel()
     }
 }

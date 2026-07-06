@@ -1,10 +1,10 @@
 package com.example.quizapp.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +24,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -136,11 +138,22 @@ fun ResultScreen(
 private fun ScoreRing(correctCount: Int, totalQuestions: Int) {
     val score = if (totalQuestions > 0) correctCount.toFloat() / totalQuestions else 0f
 
-    val animatedProgress by animateFloatAsState(
-        targetValue = score,
-        animationSpec = tween(1500, delayMillis = 300),
-        label = "score_progress"
-    )
+    val animatedProgress = remember { Animatable(0f) }
+    val animatedCorrect = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        animatedProgress.animateTo(
+            targetValue = score,
+            animationSpec = tween(1500, delayMillis = 300)
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        animatedCorrect.animateTo(
+            targetValue = correctCount.toFloat(),
+            animationSpec = tween(1500, delayMillis = 300)
+        )
+    }
 
     val ringColor = when {
         score >= 0.8f -> Color(0xFF4CAF50)
@@ -153,7 +166,7 @@ private fun ScoreRing(correctCount: Int, totalQuestions: Int) {
         modifier = Modifier.size(150.dp)
     ) {
         CircularProgressIndicator(
-            progress = { animatedProgress },
+            progress = { animatedProgress.value },
             modifier = Modifier.fillMaxSize(),
             strokeWidth = 10.dp,
             color = ringColor,
@@ -166,7 +179,7 @@ private fun ScoreRing(correctCount: Int, totalQuestions: Int) {
                 modifier = Modifier.semantics { contentDescription = "trophy" }
             )
             Text(
-                text = "$correctCount/$totalQuestions",
+                text = "${animatedCorrect.value.toInt()}/$totalQuestions",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )

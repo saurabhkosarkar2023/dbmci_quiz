@@ -191,15 +191,16 @@ private fun StreakBadge(show: Boolean, streak: Int) {
         label = "streak_scale"
     )
 
-    if (scale > 0f) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .padding(top = 8.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
         Box(
             modifier = Modifier
-                .padding(top = 8.dp)
-                .graphicsLayer(
-                    scaleX = scale,
-                    scaleY = scale,
-                    alpha = scale
-                )
+                .graphicsLayer(scaleX = scale, scaleY = scale, alpha = scale)
                 .background(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(16.dp)
@@ -249,10 +250,12 @@ private fun QuestionCard(
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+//            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
