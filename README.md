@@ -16,8 +16,8 @@ An Android MCQ quiz app built with Jetpack Compose, following Clean Architecture
 ```
 com.example.quizapp
 ├── data/
-│   ├── di/                  # Hilt modules
-│   ├── source/              # JSON data source
+│   ├── di/                  # Hilt modules (incl. NetworkModule)
+│   ├── remote/              # Retrofit API service
 │   └── QuizRepositoryImpl.kt
 ├── domain/
 │   ├── model/               # Question data class
@@ -35,7 +35,7 @@ com.example.quizapp
 ```
 
 - **Domain layer**: `Question` model, `QuizRepository` interface
-- **Data layer**: `QuizRepositoryImpl` parses bundled JSON via `kotlinx.serialization`
+- **Data layer**: `QuizRepositoryImpl` fetches questions via Retrofit + `QuizApiService`, serialized with `kotlinx.serialization`
 - **UI layer**: Compose screens + `QuizViewModel` (MVVM)
 - **DI**: Hilt (`@HiltViewModel`, `@Module`, `@Provides`)
 
@@ -47,6 +47,7 @@ com.example.quizapp
 | Navigation Compose | Screen routing |
 | Hilt | Dependency injection |
 | kotlinx.serialization | JSON parsing |
+| Retrofit + OkHttp | Network requests |
 | Coroutines & StateFlow | Async logic & state |
 | Animatable / animateXAsState | Transitions & micro-interactions |
 
@@ -66,5 +67,5 @@ APK at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Notes
 
-- Questions are loaded from a hardcoded JSON string (no network required)
+- Questions are fetched from a remote GitHub Gist via Retrofit
 - Minimum SDK: 24
