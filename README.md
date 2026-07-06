@@ -67,5 +67,4 @@ APK at `app/build/outputs/apk/debug/app-debug.apk`.
 ## Notes
 
 - Questions are loaded from a hardcoded JSON string (no network required)
-- No process-death survival (`SavedStateHandle` not used) — acceptable for this scope
 - Minimum SDK: 24
