@@ -26,15 +26,17 @@ class QuizViewModel @Inject constructor(
     }
 
     fun loadQuestions() {
-        _uiState.value = QuizUIState(isLoading = true)
-        try {
-            val questions = quizRepository.getQuestions()
-            _uiState.value = QuizUIState(isLoading = false, questions = questions)
-        } catch (e: Exception) {
-            _uiState.value = QuizUIState(
-                isLoading = false,
-                error = e.message ?: "Failed to load questions"
-            )
+        viewModelScope.launch {
+            _uiState.value = QuizUIState(isLoading = true)
+            try {
+                val questions = quizRepository.getQuestions()
+                _uiState.value = QuizUIState(isLoading = false, questions = questions)
+            } catch (e: Exception) {
+                _uiState.value = QuizUIState(
+                    isLoading = false,
+                    error = e.message ?: "Failed to load questions"
+                )
+            }
         }
     }
 
